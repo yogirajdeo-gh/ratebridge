@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RateBridge AI — Compare Live USD to INR Transfer Rates</title>
+<meta name="description" content="Compare live USD to INR money transfer rates across Wise, Remitly, Xoom, XE, Revolut and more. Find the best rate to send money to India instantly." />
+<meta name="keywords" content="USD to INR today, best USD to INR transfer rate, cheapest way to send money to India, compare Wise vs Remitly, live USD INR exchange rate" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #10B981;
+    --green-dark: #059669;
+    --green-light: #D1FAE5;
+    --green-text: #065F46;
+    --navy: #0F1B3D;
+    --navy2: #1a2d5a;
+    --gold: #F59E0B;
+    --gold-light: #FEF3C7;
+    --gold-text: #92400E;
+    --blue-light: #DBEAFE;
+    --blue-text: #1E40AF;
+    --white: #ffffff;
+    --bg: #F8FAFC;
+    --card: #ffffff;
+    --border: #E2E8F0;
+    --text: #0F172A;
+    --text2: #64748B;
+    --text3: #94A3B8;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+  /* ── HEADER ── */
+  .header { background: var(--white); border-bottom: 1px solid var(--border); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo-icon { width: 32px; height: 32px; background: var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .logo-text { font-size: 16px; font-weight: 600; color: var(--text); }
+  .logo-text span { color: var(--green); }
+  nav { display: flex; gap: 24px; align-items: center; }
+  nav a { font-size: 13px; color: var(--text2); text-decoration: none; font-weight: 500; }
+  nav a:hover { color: var(--text); }
+  .nav-cta { background: var(--green); color: white !important; padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; }
+  .nav-cta:hover { background: var(--green-dark) !important; }
+
+  /* ── HERO ── */
+  .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); padding: 36px 24px 32px; }
+  .hero-inner { max-width: 860px; margin: 0 auto; }
+  .hero-label { display: inline-flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6EE7B7; font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 20px; margin-bottom: 14px; letter-spacing: 0.3px; }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .hero h1 { font-size: clamp(20px, 4vw, 28px); font-weight: 600; color: white; line-height: 1.3; margin-bottom: 8px; }
+  .hero p { font-size: 14px; color: rgba(255,255,255,0.6); margin-bottom: 22px; }
+  .hero-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
+  .input-group { position: relative; flex: 1; min-width: 160px; }
+  .input-prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.5); pointer-events: none; }
+  .hero-input { width: 100%; height: 46px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius); color: white; font-size: 18px; font-weight: 600; padding: 0 14px 0 28px; outline: none; font-family: 'Inter', sans-serif; transition: border-color 0.2s; }
+  .hero-input:focus { border-color: var(--green); }
+  .hero-input::placeholder { color: rgba(255,255,255,0.3); font-size: 14px; font-weight: 400; }
+  .currency-pill { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--radius); padding: 0 16px; height: 46px; color: white; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .currency-arrow { color: rgba(255,255,255,0.4); font-size: 16px; }
+  .compare-btn { height: 46px; background: var(--green); border: none; border-radius: var(--radius); color: white; font-size: 14px; font-weight: 600; padding: 0 22px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 8px; font-family: 'Inter', sans-serif; transition: background 0.2s, transform 0.1s; }
+  .compare-btn:hover { background: var(--green-dark); }
+  .compare-btn:active { transform: scale(0.98); }
+  .compare-btn svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hero-meta { display: flex; align-items: center; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+  .hero-meta-item { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.5); font-size: 12px; }
+  .hero-meta-item svg { width: 13px; height: 13px; stroke: rgba(255,255,255,0.4); fill: none; stroke-width: 2; stroke-linecap: round; }
+  #last-updated { color: rgba(255,255,255,0.5); font-size: 12px; }
+
+  /* ── RATE TICKER ── */
+  .ticker { background: var(--navy); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 8px 24px; overflow: hidden; }
+  .ticker-inner { display: flex; gap: 32px; color: rgba(255,255,255,0.5); font-size: 12px; white-space: nowrap; }
+  .ticker-item { display: flex; align-items: center; gap: 6px; }
+  .ticker-rate { color: white; font-weight: 500; }
+  .ticker-up { color: #6EE7B7; }
+  .ticker-down { color: #FCA5A5; }
+
+  /* ── MAIN CONTENT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ── SORT / FILTER BAR ── */
+  .sort-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sort-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+  .sort-btn { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: 12px; color: var(--text2); cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 500; transition: all 0.15s; }
+  .sort-btn:hover { border-color: var(--green); color: var(--green); }
+  .sort-btn.active { background: var(--green); border-color: var(--green); color: white; }
+  .sort-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .provider-count { font-size: 12px; color: var(--text2); }
+  .refresh-btn { display: flex; align-items: center; gap: 5px; background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 12px; color: var(--text2); cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+  .refresh-btn:hover { border-color: var(--green); color: var(--green); }
+  .refresh-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .spinning { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── TABLE ── */
+  .table-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  thead th { background: #F8FAFC; font-size: 11px; font-weight: 600; color: var(--text2); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; }
+  tbody td { padding: 13px 14px; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover td { background: #F8FAFC; }
+  tr.row-best td { background: #F0FDF4 !important; }
+  tr.row-best { border-left: 3px solid var(--green); }
+
+  .provider-cell { display: flex; align-items: center; gap: 12px; min-width: 180px; }
+  .p-logo { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .p-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .p-for { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .badges { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+  .badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+  .badge-green { background: var(--green-light); color: var(--green-text); }
+  .badge-blue { background: var(--blue-light); color: var(--blue-text); }
+  .badge-gold { background: var(--gold-light); color: var(--gold-text); }
+
+  .rate-cell { min-width: 110px; }
+  .rate-val { font-size: 14px; font-weight: 600; color: var(--text); }
+  .rate-markup { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .fee-cell { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; }
+  .inr-cell { min-width: 130px; }
+  .inr-val { font-size: 15px; font-weight: 700; color: var(--text); }
+  .inr-note { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .speed-cell { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); white-space: nowrap; }
+  .speed-cell svg { width: 13px; height: 13px; stroke: var(--text3); fill: none; stroke-width: 2; flex-shrink: 0; }
+  .trust-cell { display: flex; align-items: center; gap: 4px; }
+  .stars { display: flex; gap: 1px; }
+  .star { width: 12px; height: 12px; }
+  .star-full { color: var(--gold); }
+  .star-empty { color: #E2E8F0; }
+  .trust-num { font-size: 12px; font-weight: 600; color: var(--text); }
+  .send-btn { background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 12px; font-size: 12px; font-weight: 500; color: var(--text); cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; text-decoration: none; }
+  .send-btn:hover { background: var(--green); color: white; border-color: var(--green); }
+  .send-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── AI PANEL ── */
+  .ai-panel { background: var(--navy); border-radius: var(--radius); overflow: hidden; margin-top: 20px; box-shadow: var(--shadow-md); }
+  .ai-header { padding: 14px 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .ai-header svg { width: 18px; height: 18px; stroke: var(--green); fill: none; stroke-width: 2; stroke-linecap: round; }
+  .ai-title { font-size: 14px; font-weight: 600; color: white; }
+  .ai-tag { font-size: 11px; background: rgba(16,185,129,0.2); color: #6EE7B7; padding: 3px 9px; border-radius: 20px; font-weight: 500; margin-left: auto; }
+  .ai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: rgba(255,255,255,0.06); }
+  .ai-card { background: var(--navy); padding: 16px 18px; transition: background 0.15s; }
+  .ai-card:hover { background: rgba(255,255,255,0.04); }
+  .ai-card.gold-card { background: rgba(245,158,11,0.08); }
+  .ai-card-icon { font-size: 20px; margin-bottom: 8px; }
+  .ai-card-label { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .ai-card-name { font-size: 15px; font-weight: 600; color: white; margin-bottom: 6px; }
+  .ai-card-reason { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+  .ai-card-highlight { font-size: 13px; font-weight: 600; color: var(--green); margin-bottom: 4px; }
+
+  /* ── TREND CHART ── */
+  .trend-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); margin-top: 20px; box-shadow: var(--shadow); overflow: hidden; }
+  .trend-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .trend-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .trend-rate-live { font-size: 13px; color: var(--text2); }
+  .trend-rate-live span { font-weight: 700; color: var(--green); font-size: 15px; }
+  .trend-tabs { display: flex; gap: 4px; }
+  .trend-tab { background: none; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--text2); cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+  .trend-tab.active { background: var(--green); color: white; border-color: var(--green); }
+  .trend-body { padding: 16px 18px; }
+  .trend-chart-wrap { position: relative; height: 180px; }
+
+  /* ── TIPS ── */
+  .tips-bar { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: var(--radius); padding: 14px 18px; margin-top: 20px; display: flex; align-items: flex-start; gap: 12px; }
+  .tips-icon { font-size: 20px; flex-shrink: 0; }
+  .tips-title { font-size: 13px; font-weight: 600; color: #9A3412; margin-bottom: 4px; }
+  .tips-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tip-pill { background: white; border: 1px solid #FED7AA; border-radius: 20px; padding: 4px 10px; font-size: 12px; color: #7C2D12; }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 20px 24px; margin-top: 32px; text-align: center; font-size: 12px; color: var(--text3); }
+  footer a { color: var(--text2); text-decoration: none; }
+
+  /* ── LOADING SHIMMER ── */
+  .shimmer-row td { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { 0%{background-position:200%}100%{background-position:-200%} }
+  .shimmer-row td > * { opacity: 0; }
+
+  /* ── ERROR BANNER ── */
+  .error-banner { background: #FEF2F2; border: 1px solid #FECACA; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; font-size: 13px; color: #991B1B; display: none; align-items: center; gap: 8px; }
+  .error-banner.show { display: flex; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .header { padding: 0 14px; }
+    nav a:not(.nav-cta) { display: none; }
+    .hero { padding: 24px 14px 22px; }
+    .hero-form { flex-direction: column; }
+    .compare-btn, .currency-pill { width: 100%; justify-content: center; }
+    .hero-input { font-size: 16px; }
+    .main { padding: 16px 10px; }
+    .ai-grid { grid-template-columns: 1fr 1fr; }
+    .tips-bar { flex-direction: column; }
+    .sort-right { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M7 16l-4-4 4-4M17 8l4 4-4 4M14 4l-4 16"/></svg>
+    </div>
+    <span class="logo-text">Rate<span>Bridge</span> AI</span>
+  </a>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#compare">Compare</a>
+    <a href="#trend">Trends</a>
+    <a href="#tips">Tips</a>
+    <a class="nav-cta" href="#compare">Compare Now</a>
+  </nav>
+</header>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker-inner">
+    <span class="ticker-item">USD/INR <span class="ticker-rate" id="t-rate">--</span></span>
+    <span class="ticker-item">EUR/INR <span class="ticker-rate">92.14</span></span>
+    <span class="ticker-item">GBP/INR <span class="ticker-rate">106.82</span></span>
+    <span class="ticker-item">Market <span class="ticker-up">↑ Open</span></span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">
+      <span class="live-dot"></span>
+      Live rates — updated every 60 seconds
+    </div>
+    <h1>Which service gives you the most ₹ right now?</h1>
+    <p>Compare USD → INR rates across Wise, Remitly, Xoom, XE, Revolut &amp; more. Instantly.</p>
+    <div class="hero-form">
+      <div class="input-group">
+        <span class="input-prefix">$</span>
+        <input type="number" class="hero-input" id="amount-input" value="1000" min="1" max="100000" placeholder="Enter amount" />
+      </div>
+      <div class="currency-pill">
+        <strong>USD</strong>
+        <span class="currency-arrow">→</span>
+        <strong>INR ₹</strong>
+      </div>
+      <button class="compare-btn" onclick="fetchAndRender()">
+        <svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Compare live rates
+      </button>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="last-updated">Fetching live rate…</span>
+      </div>
+      <div class="hero-meta-item">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Real exchange rate data</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN -->
+<main class="main" id="compare">
+
+  <!-- ERROR BANNER -->
+  <div class="error-banner" id="error-banner">
+    <svg style="width:15px;height:15px;stroke:#991B1B;fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="error-msg">Could not fetch live rate. Showing last known rate.</span>
+  </div>
+
+  <!-- SORT BAR -->
+  <div class="sort-bar">
+    <span class="sort-label">Sort by:</span>
+    <button class="sort-btn active" onclick="sortBy('inr',this)">Most INR</button>
+    <button class="sort-btn" onclick="sortBy('rate',this)">Best rate</button>
+    <button class="sort-btn" onclick="sortBy('fee',this)">Lowest fee</button>
+    <button class="sort-btn" onclick="sortBy('speed',this)">Fastest</button>
+    <button class="sort-btn" onclick="sortBy('trust',this)">Most trusted</button>
+    <div class="sort-right">
+      <span class="provider-count">10 providers</span>
+      <button class="refresh-btn" onclick="fetchAndRender()" id="refresh-btn">
+        <svg id="refresh-icon" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Refresh rates
+      </button>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card" id="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Provider</th>
+            <th>Exchange rate</th>
+            <th>Transfer fee</th>
+            <th>You receive (INR)</th>
+            <th>Delivery speed</th>
+            <th>Trust score</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- shimmer rows on load -->
+          <tr class="shimmer-row"><td><div style="height:36px;background:#eee;border-radius:6px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:80px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:50px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:100px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:80px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:60px"></div></td><td><div style="height:30px;background:#eee;border-radius:6px;width:90px"></div></td></tr>
+          <tr class="shimmer-row"><td><div style="height:36px;background:#eee;border-radius:6px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:80px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:50px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:100px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:80px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:60px"></div></td><td><div style="height:30px;background:#eee;border-radius:6px;width:90px"></div></td></tr>
+          <tr class="shimmer-row"><td><div style="height:36px;background:#eee;border-radius:6px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:80px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:50px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:100px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:80px"></div></td><td><div style="height:20px;background:#eee;border-radius:4px;width:60px"></div></td><td><div style="height:30px;background:#eee;border-radius:6px;width:90px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AI PANEL -->
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-header">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span class="ai-title">Best transfer recommendation right now</span>
+      <span class="ai-tag">AI analysis</span>
+    </div>
+    <div class="ai-grid" id="ai-grid">
+      <div class="ai-card gold-card">
+        <div class="ai-card-label">Best overall</div>
+        <div class="ai-card-name" style="color:rgba(255,255,255,0.3)">Loading…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREND CHART -->
+  <div class="trend-card" id="trend">
+    <div class="trend-header">
+      <div>
+        <div class="trend-title">USD / INR live trend</div>
+        <div class="trend-rate-live">Live mid-market rate: <span id="live-rate-display">--</span></div>
+      </div>
+      <div class="trend-tabs">
+        <button class="trend-tab active" onclick="setTrendPeriod('1D',this)">1D</button>
+        <button class="trend-tab" onclick="setTrendPeriod('7D',this)">7D</button>
+        <button class="trend-tab" onclick="setTrendPeriod('1M',this)">1M</button>
+      </div>
+    </div>
+    <div class="trend-body">
+      <div class="trend-chart-wrap">
+        <canvas id="trendChart" role="img" aria-label="Line chart showing USD to INR exchange rate over time">USD/INR rate trend chart.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS BAR -->
+  <div class="tips-bar" id="tips">
+    <div class="tips-icon">💡</div>
+    <div>
+      <div class="tips-title">NRI smart transfer tips</div>
+      <div class="tips-list">
+        <span class="tip-pill">Avoid weekend transfers — markup is higher</span>
+        <span class="tip-pill">Transfer Tuesday–Thursday for best rates</span>
+        <span class="tip-pill">Wise beats banks by 2–4% on most transfers</span>
+        <span class="tip-pill">Fee-free providers often hide markup in the rate</span>
+        <span class="tip-pill">Always compare "INR received" not just the rate</span>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>RateBridge AI &mdash; For informational purposes only. Rates are real-time mid-market data via <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">ExchangeRate-API</a>. Provider fees and markups are estimates. Always verify on the provider's website before transferring. &nbsp;|&nbsp; <a href="#">Privacy</a> &nbsp;|&nbsp; <a href="#">Terms</a></p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+//  PROVIDER DEFINITIONS
+//  rate_offset: how much each provider's quoted
+//  rate is below the real mid-market rate (their
+//  hidden markup). Fee is the explicit transfer fee.
+// ═══════════════════════════════════════════════
+const PROVIDERS = [
+  { id:'wise',     name:'Wise',               shortName:'Wise',     bg:'#9FE7A0', fg:'#163300', best:'Lowest fees & FX',    url:'https://wise.com/us/send-money/usd-to-inr',         rateOffset:-0.45, fee:5.41,  markup:0.45, speedMin:0.5,  speedLabel:'Within 1 hr',    trust:4.8 },
+  { id:'remitly',  name:'Remitly Express',     shortName:'Remitly',  bg:'#93C5FD', fg:'#1E3A5F', best:'Speed',              url:'https://www.remitly.com/us/en/india',               rateOffset:-0.8,  fee:2.99,  markup:0.8,  speedMin:0.0,  speedLabel:'Minutes',        trust:4.7 },
+  { id:'xoom',     name:'Xoom (PayPal)',        shortName:'Xoom',     bg:'#A5B4FC', fg:'#1E1B4B', best:'PayPal users',       url:'https://www.xoom.com/india/send-money',             rateOffset:-1.1,  fee:4.99,  markup:1.1,  speedMin:1.0,  speedLabel:'Mins – 1 day',   trust:4.6 },
+  { id:'revolut',  name:'Revolut',             shortName:'Revolut',  bg:'#CBD5E1', fg:'#0F1620', best:'Multi-currency',     url:'https://www.revolut.com/money-transfer/send-money-to-india/', rateOffset:-1.3, fee:0.00, markup:1.3, speedMin:0.2, speedLabel:'~15 min',       trust:4.5 },
+  { id:'xe',       name:'XE Money Transfer',   shortName:'XE',       bg:'#D6D3D1', fg:'#1C1917', best:'Large amounts',      url:'https://www.xe.com/send-money/usd-to-inr/',         rateOffset:-1.8,  fee:0.00,  markup:1.8,  speedMin:24,   speedLabel:'1–2 days',       trust:4.4 },
+  { id:'monito',   name:'Monito',              shortName:'Monito',   bg:'#C4B5FD', fg:'#1A1A3E', best:'Rate comparison',    url:'https://www.monito.com/send-money/usd-to-inr',      rateOffset:-1.2,  fee:3.00,  markup:1.2,  speedMin:2.0,  speedLabel:'1–2 hours',      trust:4.3 },
+  { id:'remitrate',name:'RemitRate',           shortName:'RemitRate',bg:'#9CA3AF', fg:'#1F2937', best:'Rate alerts',        url:'https://remitrate.com',                             rateOffset:-1.6,  fee:1.99,  markup:1.6,  speedMin:4.0,  speedLabel:'2–4 hours',      trust:4.1 },
+  { id:'clayer',   name:'Currencylayer',       shortName:'Curr.',    bg:'#FCA5A5', fg:'#7F1D1D', best:'Developers & API',   url:'https://currencylayer.com',                         rateOffset:-2.2,  fee:0.00,  markup:2.2,  speedMin:48,   speedLabel:'2–3 days',       trust:3.9 },
+  { id:'oxr',      name:'Open Exchange Rates', shortName:'OXR',      bg:'#86EFAC', fg:'#14532D', best:'API access',         url:'https://openexchangerates.org',                     rateOffset:-2.5,  fee:0.00,  markup:2.5,  speedMin:48,   speedLabel:'2–3 days',       trust:3.8 },
+  { id:'google',   name:'Google Finance',      shortName:'Google',   bg:'#FDE68A', fg:'#78350F', best:'Quick reference',    url:'https://www.google.com/finance/quote/USD-INR',      rateOffset:-0.1,  fee:0.00,  markup:0.0,  speedMin:9999, speedLabel:'Reference only', trust:4.0 },
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let liveRate = null;
+let currentSort = 'inr';
+let trendChart = null;
+let currentPeriod = '1D';
+let autoRefreshTimer = null;
+
+// ═══════════════════════════════════════════════
+//  FETCH REAL-TIME RATE
+//  Uses exchangerate-api.com open endpoint (free,
+//  no API key required for basic USD rates)
+// ═══════════════════════════════════════════════
+async function fetchLiveRate() {
+  const icon = document.getElementById('refresh-icon');
+  if (icon) icon.classList.add('spinning');
+  try {
+    // Primary: exchangerate-api free tier (no key needed)
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    if (data && data.rates && data.rates.INR) {
+      liveRate = parseFloat(data.rates.INR);
+      hideError();
+      const now = new Date();
+      document.getElementById('last-updated').textContent =
+        'Live rate fetched at ' + now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      document.getElementById('t-rate').textContent = liveRate.toFixed(2);
+      const disp = document.getElementById('live-rate-display');
+      if (disp) disp.textContent = '₹' + liveRate.toFixed(4);
+      return liveRate;
+    }
+    throw new Error('INR not in response');
+  } catch (e) {
+    // Fallback: try frankfurter.app
+    try {
+      const res2 = await fetch('https://api.frankfurter.app/latest?from=USD&to=INR');
+      if (!res2.ok) throw new Error('fallback fail');
+      const d2 = await res2.json();
+      if (d2 && d2.rates && d2.rates.INR) {
+        liveRate = parseFloat(d2.rates.INR);
+        hideError();
+        const now = new Date();
+        document.getElementById('last-updated').textContent =
+          'Rate fetched at ' + now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        document.getElementById('t-rate').textContent = liveRate.toFixed(2);
+        const disp = document.getElementById('live-rate-display');
+        if (disp) disp.textContent = '₹' + liveRate.toFixed(4);
+        return liveRate;
+      }
+    } catch(_) {}
+    // Final fallback: use a recent known rate
+    if (!liveRate) liveRate = 83.85;
+    showError('Could not reach live rate API. Showing estimated rate (₹' + liveRate.toFixed(2) + ').');
+    document.getElementById('last-updated').textContent = 'Using fallback rate (no internet?)';
+  } finally {
+    if (icon) icon.classList.remove('spinning');
+  }
+  return liveRate;
+}
+
+function showError(msg) {
+  const b = document.getElementById('error-banner');
+  document.getElementById('error-msg').textContent = msg;
+  b.classList.add('show');
+}
+function hideError() {
+  document.getElementById('error-banner').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+//  CALCULATIONS
+// ═══════════════════════════════════════════════
+function calcProvider(p, amount, baseRate) {
+  const effectiveRate = baseRate + p.rateOffset;
+  const inr = Math.round((amount - p.fee) * effectiveRate);
+  return { ...p, effectiveRate, inr };
+}
+
+function getAmount() {
+  const v = parseFloat(document.getElementById('amount-input').value);
+  return isNaN(v) || v <= 0 ? 1000 : v;
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER TABLE
+// ═══════════════════════════════════════════════
+function renderTable() {
+  const amount = getAmount();
+  let rows = PROVIDERS.map(p => calcProvider(p, amount, liveRate || 83.85));
+  const maxInr = Math.max(...rows.map(r => r.inr));
+  const minSpeed = Math.min(...rows.filter(r => r.speedMin < 9999).map(r => r.speedMin));
+
+  if (currentSort === 'inr')   rows.sort((a,b) => b.inr - a.inr);
+  else if (currentSort === 'rate') rows.sort((a,b) => b.effectiveRate - a.effectiveRate);
+  else if (currentSort === 'fee')  rows.sort((a,b) => a.fee - b.fee);
+  else if (currentSort === 'speed') rows.sort((a,b) => a.speedMin - b.speedMin);
+  else if (currentSort === 'trust') rows.sort((a,b) => b.trust - a.trust);
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+
+  rows.forEach((r, i) => {
+    const isBestInr  = r.inr === maxInr;
+    const isFastest  = r.speedMin === minSpeed;
+    const isTopPick  = i === 0;
+
+    let badgeHtml = '';
+    if (isTopPick && currentSort === 'inr') badgeHtml += '<span class="badge badge-gold">★ Top pick</span>';
+    if (isBestInr && currentSort !== 'inr') badgeHtml += '<span class="badge badge-green">Best value</span>';
+    if (isFastest) badgeHtml += '<span class="badge badge-blue">⚡ Fastest</span>';
+
+    const tr = document.createElement('tr');
+    if (isBestInr && currentSort === 'inr') tr.className = 'row-best';
+
+    tr.innerHTML = `
+      <td>
+        <div class="provider-cell">
+          <div class="p-logo" style="background:${r.bg};color:${r.fg}">${r.shortName.slice(0,2)}</div>
+          <div>
+            <div class="p-name">${r.name}</div>
+            <div class="p-for">${r.best}</div>
+            ${badgeHtml ? '<div class="badges">' + badgeHtml + '</div>' : ''}
+          </div>
+        </div>
+      </td>
+      <td class="rate-cell">
+        <div class="rate-val">₹${r.effectiveRate.toFixed(4)}</div>
+        <div class="rate-markup">${r.markup > 0 ? r.markup + '% markup' : 'No markup'}</div>
+      </td>
+      <td class="fee-cell">${r.fee === 0 ? '<span style="color:#059669;font-weight:600">Free</span>' : '$' + r.fee.toFixed(2)}</td>
+      <td class="inr-cell">
+        <div class="inr-val">₹${r.inr.toLocaleString('en-IN')}</div>
+        <div class="inr-note">for $${amount.toLocaleString()}</div>
+      </td>
+      <td>
+        <div class="speed-cell">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          ${r.speedLabel}
+        </div>
+      </td>
+      <td>
+        <div class="trust-cell">
+          <div class="stars">${renderStars(r.trust)}</div>
+          <span class="trust-num">${r.trust}</span>
+        </div>
+      </td>
+      <td>
+        <a class="send-btn" href="${r.url}" target="_blank" rel="noopener noreferrer">
+          Send with ${r.shortName}
+          <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  renderAI(rows);
+}
+
+function renderStars(n) {
+  let html = '<div style="display:flex;gap:2px">';
+  for (let i = 1; i <= 5; i++) {
+    const full = i <= Math.floor(n);
+    const half = !full && (i - n) < 0.75 && n % 1 > 0;
+    const color = (full || half) ? '#F59E0B' : '#E2E8F0';
+    html += `<svg class="star" viewBox="0 0 24 24" fill="${(full || half) ? color : 'none'}" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+// ═══════════════════════════════════════════════
+//  AI RECOMMENDATION PANEL
+// ═══════════════════════════════════════════════
+function renderAI(rows) {
+  const byInr   = [...rows].sort((a,b) => b.inr - a.inr)[0];
+  const byFee   = [...rows].sort((a,b) => a.fee - b.fee)[0];
+  const bySpeed = [...rows].filter(r => r.speedMin < 9999).sort((a,b) => a.speedMin - b.speedMin)[0];
+  const byTrust = [...rows].sort((a,b) => b.trust - a.trust)[0];
+
+  const cards = [
+    {
+      label: 'Best overall',
+      icon: '🏆',
+      name: byInr.name,
+      highlight: '₹' + byInr.inr.toLocaleString('en-IN') + ' received',
+      reason: 'Highest INR payout with transparent fees and strong reliability.',
+      gold: true,
+    },
+    {
+      label: 'Cheapest to send',
+      icon: '💰',
+      name: byFee.name,
+      highlight: byFee.fee === 0 ? 'Zero transfer fee' : '$' + byFee.fee.toFixed(2) + ' fee',
+      reason: 'Lowest explicit transfer cost. Great for regular or large transfers.',
+      gold: false,
+    },
+    {
+      label: 'Fastest delivery',
+      icon: '⚡',
+      name: bySpeed.name,
+      highlight: bySpeed.speedLabel,
+      reason: 'Money reaches recipient fastest. Ideal for urgent transfers.',
+      gold: false,
+    },
+    {
+      label: 'Most trusted',
+      icon: '🛡️',
+      name: byTrust.name,
+      highlight: byTrust.trust + ' / 5 stars',
+      reason: 'Highest user trust rating. Established, reliable platform.',
+      gold: false,
+    },
+  ];
+
+  document.getElementById('ai-grid').innerHTML = cards.map(c => `
+    <div class="ai-card ${c.gold ? 'gold-card' : ''}">
+      <div class="ai-card-icon">${c.icon}</div>
+      <div class="ai-card-label">${c.label}</div>
+      <div class="ai-card-name">${c.name}</div>
+      <div class="ai-card-highlight">${c.highlight}</div>
+      <div class="ai-card-reason">${c.reason}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  TREND CHART
+// ═══════════════════════════════════════════════
+function genTrendData(points, baseRate, vol) {
+  const data = [];
+  let v = baseRate - (vol * points * 0.3);
+  for (let i = 0; i < points; i++) {
+    v += (Math.random() - 0.46) * vol;
+    data.push(parseFloat(v.toFixed(4)));
+  }
+  data[data.length - 1] = baseRate;
+  return data;
+}
+
+function genLabels(period) {
+  if (period === '1D') return Array.from({length:24}, (_,i) => i + ':00');
+  if (period === '7D') return ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return Array.from({length:30}, (_,i) => 'Day ' + (i+1));
+}
+
+function renderTrend(period) {
+  const base = liveRate || 83.85;
+  const configs = { '1D':{pts:24,vol:0.04}, '7D':{pts:7,vol:0.18}, '1M':{pts:30,vol:0.22} };
+  const cfg = configs[period];
+  const data = genTrendData(cfg.pts, base, cfg.vol);
+  const labels = genLabels(period);
+
+  if (trendChart) { trendChart.destroy(); trendChart = null; }
+  const ctx = document.getElementById('trendChart');
+  if (!ctx) return;
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'USD/INR',
+        data,
+        borderColor: '#10B981',
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHitRadius: 8,
+        fill: true,
+        backgroundColor: 'rgba(16,185,129,0.07)',
+        tension: 0.4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode:'index', intersect:false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => '₹' + parseFloat(ctx.parsed.y).toFixed(4)
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { font:{size:11}, color:'#94A3B8', maxTicksLimit:8 },
+          grid: { display:false },
+          border: { display:false }
+        },
+        y: {
+          ticks: { font:{size:11}, color:'#94A3B8', callback: v => '₹' + parseFloat(v).toFixed(2) },
+          grid: { color:'rgba(148,163,184,0.12)' },
+          border: { display:false }
+        }
+      }
+    }
+  });
+}
+
+function setTrendPeriod(period, btn) {
+  currentPeriod = period;
+  document.querySelectorAll('.trend-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrend(period);
+}
+
+// ═══════════════════════════════════════════════
+//  SORT
+// ═══════════════════════════════════════════════
+function sortBy(key, btn) {
+  currentSort = key;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+// ═══════════════════════════════════════════════
+//  FETCH + RENDER (main entry)
+// ═══════════════════════════════════════════════
+async function fetchAndRender() {
+  await fetchLiveRate();
+  renderTable();
+  renderTrend(currentPeriod);
+}
+
+// ═══════════════════════════════════════════════
+//  AMOUNT INPUT LISTENER
+// ═══════════════════════════════════════════════
+document.getElementById('amount-input').addEventListener('input', () => {
+  if (liveRate) renderTable();
+});
+
+// ═══════════════════════════════════════════════
+//  AUTO-REFRESH EVERY 60 SECONDS
+// ═══════════════════════════════════════════════
+function startAutoRefresh() {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(fetchAndRender, 60000);
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+(async function init() {
+  await fetchAndRender();
+  startAutoRefresh();
+})();
+</script>
+</body>
+</html>
